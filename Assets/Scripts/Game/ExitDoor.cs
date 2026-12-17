@@ -7,6 +7,7 @@ public class ExitDoor : MonoBehaviour
 {
     [SerializeField] private string nextSceneName;
     [SerializeField] private AudioSource levelCompleteAudio;
+    [SerializeField] private ScoreManager scoreManager;
 
     private Animator animator;
     private bool isUnlocked;
@@ -49,6 +50,16 @@ public class ExitDoor : MonoBehaviour
         {
             rb.linearVelocity = Vector2.zero;
             rb.simulated = false;
+        }
+
+        // Save collectible points before loading the next level
+        if (scoreManager != null)
+        {
+            scoreManager.CommitLevelScore();
+        }
+        else
+        {
+            Debug.LogError("ScoreManager reference is missing on ExitDoor.");
         }
 
         // Play the level completion sound

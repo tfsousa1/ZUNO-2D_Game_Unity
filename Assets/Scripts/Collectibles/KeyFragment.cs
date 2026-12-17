@@ -1,6 +1,7 @@
 
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class KeyFragment : MonoBehaviour
 {
@@ -11,13 +12,31 @@ public class KeyFragment : MonoBehaviour
 
     private bool isCollected;
 
+    private void Start()
+    {
+        string levelName = SceneManager.GetActiveScene().name;
+
+        // Check whether this level's key was already collected
+        if (ZunoProgress.HasCollectedKey(levelName))
+        {
+            isCollected = true;
+
+            GetComponent<SpriteRenderer>().enabled = false;
+            GetComponent<Collider2D>().enabled = false;
+
+            // Keep the exit door unlocked after restarting the level
+            doorAnimator.SetTrigger("OpenDoor");
+            exitDoor.UnlockDoor();
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Player") && !isCollected)
         {
             isCollected = true;
 
-            // Register the key and award 100 points
+            // Register the key and award its permanent points
             scoreManager.AddKeyFragment();
 
             // Open and unlock the exit door

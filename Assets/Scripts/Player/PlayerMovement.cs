@@ -13,6 +13,9 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float jumpForce = 8f;
 
+    private const float MinX = -7.5f;
+    private const float MaxX = 7.5f;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -40,8 +43,18 @@ public class PlayerMovement : MonoBehaviour
     private void FixedUpdate()
     {
         float horizontalMovement = Mathf.Clamp(moveInput.x * moveSpeed, -moveSpeed, moveSpeed);
-        float nextX = Mathf.Clamp(rb.position.x + horizontalMovement * Time.fixedDeltaTime, -9.5f, 9.5f);
-        rb.linearVelocity = new Vector2((nextX - rb.position.x) / Time.fixedDeltaTime, rb.linearVelocity.y);
+
+        float nextX = Mathf.Clamp(
+            rb.position.x + horizontalMovement * Time.fixedDeltaTime,
+            MinX,
+            MaxX
+        );
+
+        rb.linearVelocity = new Vector2(
+            (nextX - rb.position.x) / Time.fixedDeltaTime,
+            rb.linearVelocity.y
+        );
+
         animator.SetBool("IsMoving", Mathf.Abs(moveInput.x) > 0.01f);
         animator.SetBool("IsGrounded", isGrounded);
     }

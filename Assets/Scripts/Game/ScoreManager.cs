@@ -1,14 +1,14 @@
 
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class ScoreManager : MonoBehaviour
 {
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text keyCounterText;
 
-    private int score;
-    private int keyCount;
+    private int levelScore;
 
     private void Start()
     {
@@ -18,27 +18,41 @@ public class ScoreManager : MonoBehaviour
 
     public void AddScore(int amount)
     {
-        score += amount;
+        levelScore += amount;
         UpdateScoreText();
     }
 
     public void AddKeyFragment()
     {
-        // Register the key fragment and award 100 points
-        keyCount++;
-        score += 100;
+        string levelName = SceneManager.GetActiveScene().name;
+
+        if (ZunoProgress.CollectKey(levelName))
+        {
+            UpdateScoreText();
+            UpdateKeyCounterText();
+        }
+    }
+
+    public void CommitLevelScore()
+    {
+        ZunoProgress.CommitCollectibleScore(levelScore);
+
+        levelScore = 0;
 
         UpdateScoreText();
-        UpdateKeyCounterText();
     }
 
     private void UpdateScoreText()
     {
-        scoreText.text = "SCORE " + score.ToString("000");
+        int totalScore = ZunoProgress.KeyScore
+                       + ZunoProgress.CollectibleScore
+                       + levelScore;
+
+        scoreText.text = "SCORE " + totalScore.ToString("000");
     }
 
     private void UpdateKeyCounterText()
     {
-        keyCounterText.text = "KEY " + keyCount + "/4";
+        keyCounterText.text = "KEY " + ZunoProgress.KeyCount + "/4";
     }
 }
